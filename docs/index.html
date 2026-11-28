@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SubtensorGuard — Bittensor Multi-RPC Consensus & Subnet Weight Auditor</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --bg-panel: #0f1624;
+      --bg-card: #131c2e;
+      --border: #1e2d47;
+      --text: #e6edf7;
+      --muted: #8b9bb8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 15% 0%, #101e38 0%, var(--bg) 45%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(19, 28, 46, 0.9);
+      color: var(--muted);
+    }
+
+    .pill.healthy { color: var(--green); border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.1); }
+    .pill.degraded { color: var(--amber); border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.1); }
+    .pill.critical { color: var(--red); border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.1); }
+    .pill.info { color: var(--accent); border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.1); }
+
+    button {
+      cursor: pointer;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22));
+      color: #fff;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 9px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(99, 102, 241, 0.35));
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      transform: none;
+    }
+
+    button.secondary {
+      border-color: var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      border-color: #35507c;
+      background: #1a2740;
+    }
+
+    section {
+      margin-bottom: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .meta-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .banner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .metric-box .label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-box .value {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .metric-box .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .rpc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .card-url {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+      word-break: break-all;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      font-size: 12.5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 10px;
+    }
+
+    .kv .k { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .kv .v { font-family: var(--mono); font-weight: 600; font-size: 13px; }
+
+    .findings-list {
+      margin-top: 12px;
+      background: rgba(15, 22, 36, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .findings-list li {
+      margin-left: 16px;
+      margin-bottom: 4px;
+    }
+
+    /* Weight Auditor Layout */
+    .auditor-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.35fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .auditor-grid { grid-template-columns: 1fr; }
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 360px;
+      background: #0a101d;
+      color: #dbeafe;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .bar-track {
+      height: 8px;
+      width: 100%;
+      background: #1b2840;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-family: var(--mono);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Architecture Diagram */
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .arch-node {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .arch-step {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .arch-node h3 {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .arch-node p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .pitch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">SG</div>
+        <div>
+          <h1>SubtensorGuard</h1>
+          <div class="subtitle">Bittensor Multi-RPC Consensus Auditor &amp; Subnet Weight-Copying Detector</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill info">Track 2 · Developer Tools &amp; Infrastructure</span>
+        <span id="overallBadge" class="pill healthy">HEALTHY</span>
+        <button id="reprobeBtn" type="button">Re-Probe Live RPC</button>
+      </div>
+    </header>
+
+    <!-- Section 1: Live Multi-RPC Consensus -->
+    <section>
+      <div class="section-head">
+        <h2>1. Live Bittensor Finney &amp; Testnet RPC Consensus</h2>
+        <div id="probeMeta" class="meta-note">Loading verified snapshot...</div>
+      </div>
+
+      <div class="banner" id="consensusBanner">
+        <div class="metric-box">
+          <div class="label">Finney Best Block</div>
+          <div class="value" id="mFinneyHead">-</div>
+          <div class="sub" id="mFinneyReachable">0/3 reachable</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">Cross-RPC Head Skew</div>
+          <div class="value" id="mHeadSkew">-</div>
+          <div class="sub">blocks across Finney nodes</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">Max Finality Lag</div>
+          <div class="value" id="mMaxLag">-</div>
+          <div class="sub">best − finalized block</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">Runtime SpecVersion</div>
+          <div class="value" id="mSpecVersion">-</div>
+          <div class="sub" id="mSpecDrift">drift check</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">Testnet Best Block</div>
+          <div class="value" id="mTestnetHead">-</div>
+          <div class="sub" id="mTestnetLag">lag -</div>
+        </div>
+      </div>
+
+      <div class="rpc-grid" id="rpcCards"></div>
+      <div class="findings-list">
+        <strong>Consensus Audit Findings</strong>
+        <ul id="clusterFindingsList"></ul>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Subnet Weight-Copying & HHI Auditor -->
+    <section>
+      <div class="section-head">
+        <h2>2. Interactive Subnet Weight-Copying &amp; Emission Concentration Auditor</h2>
+        <div class="meta-note">Cosine similarity &gt; 0.985 · HHI (0–10,000) · Gini (0–1) · Stale &amp; Zero-Weight Flags</div>
+      </div>
+
+      <div class="auditor-grid">
+        <div class="card">
+          <div class="card-title">Subnet Metagraph Weight Snapshot (JSON)</div>
+          <div class="subtitle">Edit or paste any subnet validator snapshot (`validators`, `weights`, `stake`, `emission`) and run deterministic anomaly analysis locally in-browser.</div>
+          <textarea id="snapshotInput" spellcheck="false"></textarea>
+          <div class="btn-row">
+            <button id="runAuditBtn" type="button">Run Weight Audit</button>
+            <button id="loadSampleBtn" type="button" class="secondary">Load Subnet 18 Sample</button>
+            <button id="loadStressBtn" type="button" class="secondary">Load High-Concentration Demo</button>
+          </div>
+          <div id="auditError" style="color: var(--red); font-size: 12.5px; display: none;"></div>
+        </div>
+
+        <div class="card" id="auditResultsCard">
+          <div class="card-top">
+            <div>
+              <div class="card-title" id="auditTitle">Subnet 18 Audit Report</div>
+              <div class="subtitle" id="auditSubtitle">Block -</div>
+            </div>
+            <span id="riskBadge" class="pill degraded">RISK</span>
+          </div>
+
+          <div class="kv-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="kv">
+              <div class="k">Stake HHI</div>
+              <div class="v" id="outStakeHhi">-</div>
+              <div class="bar-track"><div id="barStakeHhi" class="bar-fill" style="width: 0%; background: var(--accent);"></div></div>
+            </div>
+            <div class="kv">
+              <div class="k">Emission HHI</div>
+              <div class="v" id="outEmissionHhi">-</div>
+              <div class="bar-track"><div id="barEmissionHhi" class="bar-fill" style="width: 0%; background: var(--accent-2);"></div></div>
+            </div>
+            <div class="kv">
+              <div class="k">Stake / Emission Gini</div>
+              <div class="v" id="outGini">-</div>
+              <div class="sub" id="outTop3" style="font-size: 11px; color: var(--muted);">Top-3: -</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="k" style="color: var(--muted); font-size: 11px; text-transform: uppercase; margin-bottom: 6px;">Weight-Copying Clusters (Cosine &ge; 0.985)</div>
+            <div id="clustersBox"></div>
+          </div>
+
+          <div>
+            <div class="k" style="color: var(--muted); font-size: 11px; text-transform: uppercase; margin-bottom: 6px;">Top Pairwise Cosine Similarities</div>
+            <div style="overflow-x: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Validator A</th>
+                    <th>Validator B</th>
+                    <th>Cosine</th>
+                    <th>Flag</th>
+                  </tr>
+                </thead>
+                <tbody id="pairsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="k" style="color: var(--muted); font-size: 11px; text-transform: uppercase; margin-bottom: 6px;">Actionable Findings</div>
+            <ul id="weightFindingsList" style="margin-left: 16px; font-size: 12.5px; color: var(--muted);"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Architecture & Track 2 Value Proposition -->
+    <section>
+      <div class="section-head">
+        <h2>3. Architecture &amp; Track 2 Value Proposition</h2>
+        <div class="meta-note">Zero-API-Key · Node 20+ ESM · CLI + Stdio MCP Server + Static Dashboard</div>
+      </div>
+
+      <div class="arch-flow" style="margin-bottom: 18px;">
+        <div class="arch-node">
+          <div class="arch-step">Layer 1 · Subtensor RPCs</div>
+          <h3>Multi-Endpoint Prober</h3>
+          <p>Parallel Substrate JSON-RPC calls (<code>system_health</code>, <code>state_getRuntimeVersion</code>, <code>chain_getHeader</code>, <code>chain_getFinalizedHead</code>) across Finney Entrypoint, Archive, Lite, and Testnet.</p>
+        </div>
+        <div class="arch-node">
+          <div class="arch-step">Layer 2 · Consensus Auditor</div>
+          <h3>Drift &amp; Finality Engine</h3>
+          <p>Detects cross-RPC head skew, GRANDPA finality lag spikes, runtime <code>specVersion</code> divergence, syncing nodes, and emits deterministic CI exit codes (0 / 1 / 2).</p>
+        </div>
+        <div class="arch-node">
+          <div class="arch-step">Layer 3 · Subnet Forensics</div>
+          <h3>Weight-Copy &amp; HHI Math</h3>
+          <p>Builds aligned miner weight vectors, detects validator weight-copying clusters (cosine &ge; 0.985), and quantifies stake/emission centralization via HHI &amp; Gini.</p>
+        </div>
+        <div class="arch-node">
+          <div class="arch-step">Layer 4 · DevEx Surfaces</div>
+          <h3>CLI + MCP + Web UI</h3>
+          <p>Drop into GitHub Actions (<code>subtensorguard probe</code>), connect coding assistants via stdio MCP (<code>subtensorguard mcp</code>), or host this zero-build static dashboard.</p>
+        </div>
+      </div>
+
+      <div class="pitch-grid">
+        <div class="card">
+          <div class="card-title">Why Subnet Teams Need SubtensorGuard</div>
+          <p class="subtitle">Bittensor validators and subnet owners rely on public/self-hosted Subtensor RPCs that silently drift, stall finality, or fall behind during runtime upgrades—while weight-copying cartels quietly erode subnet Yuma Consensus quality.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">CI-Ready + Agent-Native Infrastructure</div>
+          <p class="subtitle">Zero external runtime dependencies, zero API keys, strict TypeScript ESM, deterministic exit codes for PagerDuty/GitHub Actions, and a built-in MCP server exposing live RPC and weight-audit tools directly to developer agents.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">HackQuest 2026 — Track 2 Fit</div>
+          <p class="subtitle">Built specifically for <strong>Track 2: Developer Tools &amp; Infrastructure</strong>—immediately runnable against live Bittensor Finney &amp; Testnet RPCs in under 2 seconds with 100% open-source MIT code.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>SubtensorGuard v1.0.0 · MIT License · Zero-API-Key Bittensor Infrastructure Tooling</div>
+      <div>CLI: <code>npx tsx src/cli.ts probe</code> · MCP: <code>npx tsx src/mcp.ts</code></div>
+    </footer>
+  </div>
+
+  <script>
+    const ENDPOINTS = [
+      { id: "finney-entrypoint", label: "Finney Mainnet (Opentensor Entrypoint)", url: "https://entrypoint-finney.opentensor.ai:443", network: "finney", role: "mainnet-entrypoint" },
+      { id: "finney-archive", label: "Finney Archive (Opentensor Archive)", url: "https://archive.chain.opentensor.ai:443", network: "finney", role: "mainnet-archive" },
+      { id: "finney-lite", label: "Finney Lite (Latent.to)", url: "https://lite.sub.latent.to:443", network: "finney", role: "mainnet-lite" },
+      { id: "testnet-finney", label: "Finney Testnet (Opentensor Test)", url: "https://test.finney.opentensor.ai:443", network: "testnet", role: "testnet-entrypoint" }
+    ];
+
+    const SUBNET18_SAMPLE = {
+      netuid: 18,
+      subnetName: "Subnet 18 (Cortex / Inference)",
+      blockNumber: 4892140,
+      capturedAt: "2026-11-28T00:00:00Z",
+      validators: [
+        { uid: 0, hotkey: "5F4tQyWrhfGVcNhoqeiNsR6KjD4wMZ2kfhLj4oHYuyHbZAc3", name: "OpenTensor-Val-A", stake: 182400, emission: 0.168, lastUpdatedBlock: 4892112, weights: { "101": 0.24, "102": 0.19, "103": 0.14, "104": 0.12, "105": 0.09, "106": 0.08, "107": 0.06, "108": 0.04, "109": 0.025, "110": 0.015 } },
+        { uid: 1, hotkey: "5G3qVaXzKMPDm5AJ3dpzbpUC27kpccBvDwzSWXrq8M6qMmbC", name: "MirrorNode-Copy-1", stake: 94500, emission: 0.087, lastUpdatedBlock: 4892118, weights: { "101": 0.242, "102": 0.188, "103": 0.141, "104": 0.119, "105": 0.091, "106": 0.079, "107": 0.06, "108": 0.04, "109": 0.025, "110": 0.015 } },
+        { uid: 2, hotkey: "5Hddm3iBFD2GLT5ik7LZnT3XJUnRnN8PoeCFgGQgawUVKNm8", name: "MirrorNode-Copy-2", stake: 78100, emission: 0.073, lastUpdatedBlock: 4892121, weights: { "101": 0.238, "102": 0.191, "103": 0.139, "104": 0.121, "105": 0.089, "106": 0.081, "107": 0.061, "108": 0.04, "109": 0.025, "110": 0.015 } },
+        { uid: 3, hotkey: "5CsvRJXuR955WojnGMdok1hbhffZyB4N5ocrv82f3p5A2zVp", name: "Taostats-Validator", stake: 164200, emission: 0.152, lastUpdatedBlock: 4892105, weights: { "101": 0.11, "102": 0.26, "103": 0.08, "104": 0.19, "105": 0.04, "106": 0.14, "107": 0.09, "108": 0.05, "109": 0.02, "110": 0.02 } },
+        { uid: 4, hotkey: "5FFApaS75bv5pJHfAp2FVLBj9ZaXuFDjEypsaBNc1wCfe52v", name: "RoundTable21", stake: 139800, emission: 0.129, lastUpdatedBlock: 4892098, weights: { "101": 0.08, "102": 0.07, "103": 0.29, "104": 0.14, "105": 0.16, "106": 0.05, "107": 0.11, "108": 0.04, "109": 0.04, "110": 0.02 } },
+        { uid: 5, hotkey: "5EhvL1FVkQPpMjZX4MAADcW42i3xPSF1KiCpuaxTYVr28sux", name: "Foundry-Val", stake: 118500, emission: 0.112, lastUpdatedBlock: 4892130, weights: { "101": 0.05, "102": 0.12, "103": 0.1, "104": 0.28, "105": 0.17, "106": 0.09, "107": 0.04, "108": 0.08, "109": 0.05, "110": 0.02 } },
+        { uid: 6, hotkey: "5HK5tp6t2S59DywmHRWPBVJeJ86T61KjurYqeooqj8sREpeN", name: "TensorPlex-Val", stake: 88400, emission: 0.084, lastUpdatedBlock: 4892101, weights: { "101": 0.09, "102": 0.06, "103": 0.11, "104": 0.08, "105": 0.27, "106": 0.18, "107": 0.07, "108": 0.06, "109": 0.05, "110": 0.03 } },
+        { uid: 7, hotkey: "5DvTpiniW9s3APmHRYn8FroUWyfnLtrsid5Mtn5EwMXHN2ed", name: "Datura-Val", stake: 69300, emission: 0.066, lastUpdatedBlock: 4892089, weights: { "101": 0.04, "102": 0.09, "103": 0.06, "104": 0.07, "105": 0.08, "106": 0.25, "107": 0.19, "108": 0.12, "109": 0.06, "110": 0.04 } },
+        { uid: 8, hotkey: "5GKH9FPPnWSUoeeTJp19wVtd84XqFW4pyK2ijV2GsFbhTrP1", name: "Neural-Infra", stake: 54100, emission: 0.051, lastUpdatedBlock: 4892127, weights: { "101": 0.06, "102": 0.05, "103": 0.09, "104": 0.05, "105": 0.07, "106": 0.08, "107": 0.24, "108": 0.19, "109": 0.11, "110": 0.06 } },
+        { uid: 9, hotkey: "5C4hrfjw9DjXZTzV3MwzrrAr9P1MJhSrvWGWqi1eSuyUpnhM", name: "Latent-Research", stake: 41200, emission: 0.04, lastUpdatedBlock: 4892115, weights: { "101": 0.03, "102": 0.04, "103": 0.05, "104": 0.06, "105": 0.05, "106": 0.07, "107": 0.1, "108": 0.21, "109": 0.24, "110": 0.15 } },
+        { uid: 10, hotkey: "5E9fVY1jexCNVMjd2rdBsAxeamFGEMfzHcyTn2fHgdHeYc5p", name: "Legacy-Stale-Val", stake: 28900, emission: 0.025, lastUpdatedBlock: 4891490, weights: { "101": 0.3, "102": 0.2, "103": 0.15, "104": 0.15, "105": 0.1, "106": 0.1 } },
+        { uid: 11, hotkey: "5DzsVV2L4M9r4uWoyarzPyhfeCv6DDAEs5rM2bpHjmerPcGa", name: "Dormant-ZeroWeight-Val", stake: 21500, emission: 0.013, lastUpdatedBlock: 4891200, weights: {} }
+      ]
+    };
+
+    const STRESS_SAMPLE = {
+      netuid: 42,
+      subnetName: "Subnet 42 (High-Concentration Stress Test)",
+      blockNumber: 9601900,
+      validators: [
+        { uid: 0, hotkey: "5WhaleA111111111111111111111111111111111111111", name: "Whale-Cartel-1", stake: 620000, emission: 0.58, lastUpdatedBlock: 9601895, weights: { "1": 0.5, "2": 0.3, "3": 0.2 } },
+        { uid: 1, hotkey: "5WhaleB222222222222222222222222222222222222222", name: "Whale-Cartel-2", stake: 240000, emission: 0.24, lastUpdatedBlock: 9601896, weights: { "1": 0.502, "2": 0.299, "3": 0.199 } },
+        { uid: 2, hotkey: "5SmallC333333333333333333333333333333333333333", name: "Indie-Val-1", stake: 90000, emission: 0.11, lastUpdatedBlock: 9601880, weights: { "1": 0.1, "2": 0.2, "3": 0.7 } },
+        { uid: 3, hotkey: "5SmallD444444444444444444444444444444444444444", name: "Stale-Zero-Val", stake: 50000, emission: 0.07, lastUpdatedBlock: 9601100, weights: {} }
+      ]
+    };
+
+    let cachedSnapshot = null;
+
+    function pillClass(status) {
+      const s = String(status || "").toUpperCase();
+      if (s === "HEALTHY" || s === "LOW") return "pill healthy";
+      if (s === "DEGRADED" || s === "MEDIUM") return "pill degraded";
+      return "pill critical";
+    }
+
+    function fmtNum(n) {
+      return typeof n === "number" && Number.isFinite(n) ? n.toLocaleString() : "-";
+    }
+
+    function renderRpcReport(report, sourceLabel) {
+      const badge = document.getElementById("overallBadge");
+      badge.className = pillClass(report.overallStatus);
+      badge.textContent = `${report.overallStatus} (exit ${report.exitCode})`;
+
+      document.getElementById("probeMeta").textContent =
+        `${sourceLabel} · ${new Date(report.generatedAt).toLocaleString()}`;
+
+      const fc = report.finneyConsensus;
+      const ts = report.testnetSummary;
+      document.getElementById("mFinneyHead").textContent = fmtNum(fc.maxBestBlock);
+      document.getElementById("mFinneyReachable").textContent = `${fc.reachableEndpoints}/${fc.totalEndpoints} Finney nodes reachable`;
+      document.getElementById("mHeadSkew").textContent = fc.headSkew !== null ? `${fc.headSkew}` : "-";
+      document.getElementById("mMaxLag").textContent = fc.maxFinalityLag !== null ? `${fc.maxFinalityLag}` : "-";
+      document.getElementById("mSpecVersion").textContent = fc.specVersions.length ? fc.specVersions.join(", ") : "-";
+      document.getElementById("mSpecDrift").textContent = fc.specVersionDrift ? "DRIFT DETECTED" : "All Finney nodes aligned";
+      document.getElementById("mTestnetHead").textContent = fmtNum(ts.maxBestBlock);
+      document.getElementById("mTestnetLag").textContent = `finality lag: ${ts.maxFinalityLag ?? "-"} · spec ${ts.specVersions.join(",") || "-"}`;
+
+      const cardsEl = document.getElementById("rpcCards");
+      cardsEl.innerHTML = "";
+
+      for (const entry of report.endpoints) {
+        const p = entry.probe;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="card-title">${p.label}</div>
+              <div class="card-url">${p.url}</div>
+            </div>
+            <span class="${pillClass(entry.status)}">${entry.status}</span>
+          </div>
+          <div class="kv-grid">
+            <div class="kv"><div class="k">Best Block</div><div class="v">${fmtNum(p.bestBlock)}</div></div>
+            <div class="kv"><div class="k">Finalized</div><div class="v">${fmtNum(p.finalizedBlock)}</div></div>
+            <div class="kv"><div class="k">Finality Lag</div><div class="v">${p.finalityLag ?? "-"} blk</div></div>
+            <div class="kv"><div class="k">SpecVersion</div><div class="v">${p.specVersion ?? "-"}</div></div>
+            <div class="kv"><div class="k">Peers / Sync</div><div class="v">${p.peers ?? "-"} / ${p.isSyncing === false ? "synced" : p.isSyncing === true ? "syncing" : "-"}</div></div>
+            <div class="kv"><div class="k">Latency</div><div class="v">${p.latencyMs} ms</div></div>
+          </div>
+          ${entry.findings.length ? `<div style="font-size:12px;color:var(--amber);">${entry.findings.join(" · ")}</div>` : ""}
+        `;
+        cardsEl.appendChild(card);
+      }
+
+      const listEl = document.getElementById("clusterFindingsList");
+      listEl.innerHTML = report.clusterFindings.map((f) => `<li>${f}</li>`).join("");
+    }
+
+    async function rpcCallBrowser(url, method, params = [], timeoutMs = 6500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const t0 = performance.now();
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: Math.floor(Math.random() * 1e6), method, params }),
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.error) throw new Error(json.error.message);
+        return { result: json.result, latencyMs: Math.round(performance.now() - t0) };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function probeLiveFromBrowser() {
+      const btn = document.getElementById("reprobeBtn");
+      btn.disabled = true;
+      btn.textContent = "Probing 4 Live RPCs...";
+
+      let liveSuccessCount = 0;
+      const results = await Promise.all(ENDPOINTS.map(async (ep) => {
+        const started = performance.now();
+        try {
+          const [chain, version, health, runtime, bestHeader, finHash] = await Promise.all([
+            rpcCallBrowser(ep.url, "system_chain"),
+            rpcCallBrowser(ep.url, "system_version"),
+            rpcCallBrowser(ep.url, "system_health"),
+            rpcCallBrowser(ep.url, "state_getRuntimeVersion"),
+            rpcCallBrowser(ep.url, "chain_getHeader"),
+            rpcCallBrowser(ep.url, "chain_getFinalizedHead")
+          ]);
+          const finHeader = await rpcCallBrowser(ep.url, "chain_getHeader", [finHash.result]);
+          const bestBlock = parseInt(bestHeader.result.number, 16);
+          const finalizedBlock = parseInt(finHeader.result.number, 16);
+          liveSuccessCount++;
+          return {
+            probe: {
+              ...ep,
+              status: "ok",
+              probedAt: new Date().toISOString(),
+              latencyMs: Math.round(performance.now() - started),
+              chain: chain.result,
+              nodeVersion: version.result,
+              specName: runtime.result.specName,
+              specVersion: runtime.result.specVersion,
+              peers: health.result.peers,
+              isSyncing: health.result.isSyncing,
+              shouldHavePeers: health.result.shouldHavePeers,
+              bestBlock,
+              finalizedBlock,
+              finalityLag: Math.max(0, bestBlock - finalizedBlock),
+              error: null
+            },
+            status: "HEALTHY",
+            findings: []
+          };
+        } catch (err) {
+          const fallback = cachedSnapshot?.endpoints?.find((e) => e.probe.id === ep.id);
+          if (fallback) {
+            return {
+              ...fallback,
+              findings: [`Browser CORS/network blocked direct probe (${err.message}); showing verified snapshot.`]
+            };
+          }
+          return {
+            probe: { ...ep, status: "error", latencyMs: Math.round(performance.now() - started), bestBlock: null, finalizedBlock: null, finalityLag: null, specVersion: null, peers: null, isSyncing: null, error: err.message },
+            status: "CRITICAL",
+            findings: [`Direct browser RPC failed: ${err.message}`]
+          };
+        }
+      }));
+
+      const finneyOk = results.filter((e) => e.probe.network === "finney" && e.probe.status === "ok");
+      const finneyHeads = finneyOk.map((e) => e.probe.bestBlock);
+      const finneySpecs = [...new Set(finneyOk.map((e) => e.probe.specVersion))].sort((a, b) => a - b);
+      const headSkew = finneyHeads.length ? Math.max(...finneyHeads) - Math.min(...finneyHeads) : null;
+      const maxLag = finneyOk.length ? Math.max(...finneyOk.map((e) => e.probe.finalityLag ?? 0)) : null;
+
+      const testOk = results.filter((e) => e.probe.network === "testnet" && e.probe.status === "ok");
+      const overallStatus = finneySpecs.length > 1 || (headSkew ?? 0) > 10 || finneyOk.length === 0
+        ? "CRITICAL"
+        : (headSkew ?? 0) > 3 || (maxLag ?? 0) > 6 || finneyOk.length < 3
+        ? "DEGRADED"
+        : "HEALTHY";
+
+      const report = {
+        generatedAt: new Date().toISOString(),
+        overallStatus,
+        exitCode: overallStatus === "HEALTHY" ? 0 : overallStatus === "DEGRADED" ? 1 : 2,
+        finneyConsensus: {
+          network: "finney",
+          totalEndpoints: 3,
+          reachableEndpoints: finneyOk.length,
+          maxBestBlock: finneyHeads.length ? Math.max(...finneyHeads) : null,
+          minBestBlock: finneyHeads.length ? Math.min(...finneyHeads) : null,
+          headSkew,
+          maxFinalityLag: maxLag,
+          specVersions: finneySpecs,
+          specVersionDrift: finneySpecs.length > 1
+        },
+        testnetSummary: {
+          network: "testnet",
+          totalEndpoints: 1,
+          reachableEndpoints: testOk.length,
+          maxBestBlock: testOk.length ? testOk[0].probe.bestBlock : null,
+          maxFinalityLag: testOk.length ? testOk[0].probe.finalityLag : null,
+          specVersions: testOk.length ? [testOk[0].probe.specVersion] : []
+        },
+        clusterFindings: liveSuccessCount === ENDPOINTS.length
+          ? ["Live browser probe succeeded across all 4 Finney/Testnet Subtensor RPC endpoints."]
+          : [`Live browser probe reached ${liveSuccessCount}/${ENDPOINTS.length} RPCs directly; remaining endpoints fell back to verified live-snapshot.json.`],
+        endpoints: results
+      };
+
+      renderRpcReport(report, liveSuccessCount > 0 ? "Live Browser RPC Probe" : "Verified Snapshot Fallback");
+      btn.disabled = false;
+      btn.textContent = "Re-Probe Live RPC";
+    }
+
+    // --- Subnet Weight Auditor (mirrors src/anomaly.ts) ---
+    function computeHHI(values) {
+      const clean = values.map((v) => (Number.isFinite(v) && v > 0 ? v : 0));
+      const total = clean.reduce((a, b) => a + b, 0);
+      if (total <= 0) return { hhi: 0, top3Share: 0 };
+      const shares = clean.map((v) => v / total);
+      const hhi = Math.round(shares.reduce((a, s) => a + s * s, 0) * 1000000) / 100;
+      const top3Share = [...shares].sort((a, b) => b - a).slice(0, 3).reduce((a, s) => a + s, 0);
+      return { hhi, top3Share };
+    }
+
+    function computeGini(values) {
+      const clean = values.map((v) => (Number.isFinite(v) && v > 0 ? v : 0)).sort((a, b) => a - b);
+      const n = clean.length;
+      const total = clean.reduce((a, b) => a + b, 0);
+      if (!n || total <= 0) return 0;
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += (2 * (i + 1) - n - 1) * clean[i];
+      return Math.round((sum / (n * total)) * 10000) / 10000;
+    }
+
+    function cosineSim(a, b) {
+      let dot = 0, na = 0, nb = 0;
+      for (let i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        na += a[i] * a[i];
+        nb += b[i] * b[i];
+      }
+      if (na <= 0 || nb <= 0) return 0;
+      return Math.round((dot / (Math.sqrt(na) * Math.sqrt(nb))) * 10000) / 10000;
+    }
+
+    function runWeightAudit() {
+      const errEl = document.getElementById("auditError");
+      errEl.style.display = "none";
+      try {
+        const snapshot = JSON.parse(document.getElementById("snapshotInput").value);
+        const validators = snapshot.validators || [];
+        const threshold = 0.985;
+        const staleBlocks = 360;
+
+        const keySet = new Set();
+        validators.forEach((v) => {
+          if (Array.isArray(v.weights)) v.weights.forEach((_, i) => keySet.add(String(i)));
+          else if (v.weights) Object.keys(v.weights).forEach((k) => keySet.add(k));
+        });
+        const keys = [...keySet];
+        const vectors = validators.map((v) =>
+          keys.map((k) => (Array.isArray(v.weights) ? v.weights[Number(k)] || 0 : (v.weights && v.weights[k]) || 0))
+        );
+        const isZero = vectors.map((vec) => vec.reduce((a, b) => a + b, 0) <= 0);
+
+        const totalStake = validators.reduce((a, v) => a + (v.stake || 0), 0);
+        const stakeHhi = computeHHI(validators.map((v) => v.stake));
+        const emissionHhi = computeHHI(validators.map((v) => v.emission));
+        const stakeGini = computeGini(validators.map((v) => v.stake));
+        const emissionGini = computeGini(validators.map((v) => v.emission));
+
+        const pairs = [];
+        const adj = new Map();
+        for (let i = 0; i < validators.length; i++) {
+          if (isZero[i]) continue;
+          for (let j = i + 1; j < validators.length; j++) {
+            if (isZero[j]) continue;
+            const sim = cosineSim(vectors[i], vectors[j]);
+            const flagged = sim >= threshold;
+            pairs.push({ a: validators[i], b: validators[j], sim, flagged });
+            if (flagged) {
+              if (!adj.has(i)) adj.set(i, new Set());
+              if (!adj.has(j)) adj.set(j, new Set());
+              adj.get(i).add(j);
+              adj.get(j).add(i);
+            }
+          }
+        }
+        pairs.sort((x, y) => y.sim - x.sim);
+
+        const visited = new Set();
+        const clusters = [];
+        for (const start of adj.keys()) {
+          if (visited.has(start)) continue;
+          const comp = [];
+          const q = [start];
+          visited.add(start);
+          while (q.length) {
+            const cur = q.shift();
+            comp.push(cur);
+            for (const nb of adj.get(cur) || []) {
+              if (!visited.has(nb)) { visited.add(nb); q.push(nb); }
+            }
+          }
+          const stakeShare = comp.reduce((acc, idx) => acc + (validators[idx].stake || 0), 0) / (totalStake || 1);
+          clusters.push({ members: comp.map((idx) => validators[idx]), stakeShare });
+        }
+
+        const zeroVals = validators.filter((_, i) => isZero[i]);
+        const staleVals = validators.filter((v) => typeof v.lastUpdatedBlock === "number" && (snapshot.blockNumber - v.lastUpdatedBlock) > staleBlocks);
+
+        let riskScore = 0;
+        const findings = [];
+        if (clusters.length) {
+          const maxShare = Math.max(...clusters.map((c) => c.stakeShare));
+          riskScore += Math.min(45, 18 + Math.round(maxShare * 60));
+          findings.push(`Detected ${clusters.length} weight-copying cluster(s) (cosine >= ${threshold}) holding ${(maxShare * 100).toFixed(1)}% max cluster stake.`);
+        }
+        if (stakeHhi.hhi >= 2500) {
+          riskScore += 25;
+          findings.push(`Stake is HIGHLY CONCENTRATED (HHI=${stakeHhi.hhi}, Gini=${stakeGini}).`);
+        } else if (stakeHhi.hhi >= 1500) {
+          riskScore += 12;
+          findings.push(`Stake is MODERATELY CONCENTRATED (HHI=${stakeHhi.hhi}, Gini=${stakeGini}).`);
+        }
+        if (emissionHhi.hhi >= 2500) riskScore += 15;
+        if (zeroVals.length) {
+          riskScore += Math.min(10, zeroVals.length * 4);
+          findings.push(`${zeroVals.length} zero-weight validator(s): UID ${zeroVals.map((v) => v.uid).join(", ")}.`);
+        }
+        if (staleVals.length) {
+          riskScore += Math.min(10, staleVals.length * 4);
+          findings.push(`${staleVals.length} stale validator(s) (> ${staleBlocks} blocks): UID ${staleVals.map((v) => v.uid).join(", ")}.`);
+        }
+        riskScore = Math.min(100, riskScore);
+        const riskLevel = riskScore >= 70 ? "CRITICAL" : riskScore >= 45 ? "HIGH" : riskScore >= 20 ? "MEDIUM" : "LOW";
+        if (!findings.length) findings.push("No anomalies detected.");
+
+        document.getElementById("auditTitle").textContent = `${snapshot.subnetName || "Subnet " + snapshot.netuid} (NetUID ${snapshot.netuid})`;
+        document.getElementById("auditSubtitle").textContent = `Block ${fmtNum(snapshot.blockNumber)} · ${validators.length} validators (${validators.length - zeroVals.length} active)`;
+        const rBadge = document.getElementById("riskBadge");
+        rBadge.className = pillClass(riskLevel);
+        rBadge.textContent = `${riskLevel} (${riskScore}/100)`;
+
+        document.getElementById("outStakeHhi").textContent = `${stakeHhi.hhi}`;
+        document.getElementById("barStakeHhi").style.width = `${Math.min(100, stakeHhi.hhi / 100)}%`;
+        document.getElementById("outEmissionHhi").textContent = `${emissionHhi.hhi}`;
+        document.getElementById("barEmissionHhi").style.width = `${Math.min(100, emissionHhi.hhi / 100)}%`;
+        document.getElementById("outGini").textContent = `${stakeGini} / ${emissionGini}`;
+        document.getElementById("outTop3").textContent = `Top-3 stake: ${(stakeHhi.top3Share * 100).toFixed(1)}%`;
+
+        const clustersBox = document.getElementById("clustersBox");
+        if (!clusters.length) {
+          clustersBox.innerHTML = `<div class="subtitle">No weight-copying clusters above ${threshold}.</div>`;
+        } else {
+          clustersBox.innerHTML = clusters.map((c, idx) => `
+            <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.35);border-radius:9px;padding:10px 12px;margin-bottom:8px;font-size:12.5px;">
+              <strong>Cluster #${idx + 1}</strong> · ${c.members.length} validators · Combined Stake: <strong>${(c.stakeShare * 100).toFixed(1)}%</strong><br/>
+              <span style="color:var(--muted);font-family:var(--mono);">${c.members.map((m) => `UID ${m.uid} (${m.name || m.hotkey.slice(0, 8)})`).join(" · ")}</span>
+            </div>
+          `).join("");
+        }
+
+        document.getElementById("pairsTableBody").innerHTML = pairs.slice(0, 6).map((p) => `
+          <tr>
+            <td>UID ${p.a.uid} (${p.a.name || p.a.hotkey.slice(0, 8)})</td>
+            <td>UID ${p.b.uid} (${p.b.name || p.b.hotkey.slice(0, 8)})</td>
+            <td>${p.sim.toFixed(4)}</td>
+            <td>${p.flagged ? '<span class="pill critical">COPY</span>' : '<span class="pill healthy">OK</span>'}</td>
+          </tr>
+        `).join("");
+
+        document.getElementById("weightFindingsList").innerHTML = findings.map((f) => `<li>${f}</li>`).join("");
+      } catch (err) {
+        errEl.textContent = `Invalid JSON snapshot: ${err.message}`;
+        errEl.style.display = "block";
+      }
+    }
+
+    async function init() {
+      document.getElementById("snapshotInput").value = JSON.stringify(SUBNET18_SAMPLE, null, 2);
+      runWeightAudit();
+
+      document.getElementById("runAuditBtn").addEventListener("click", runWeightAudit);
+      document.getElementById("loadSampleBtn").addEventListener("click", () => {
+        document.getElementById("snapshotInput").value = JSON.stringify(SUBNET18_SAMPLE, null, 2);
+        runWeightAudit();
+      });
+      document.getElementById("loadStressBtn").addEventListener("click", () => {
+        document.getElementById("snapshotInput").value = JSON.stringify(STRESS_SAMPLE, null, 2);
+        runWeightAudit();
+      });
+      document.getElementById("reprobeBtn").addEventListener("click", probeLiveFromBrowser);
+
+      try {
+        const res = await fetch("./live-snapshot.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        cachedSnapshot = await res.json();
+        renderRpcReport(cachedSnapshot, "Verified Snapshot (live-snapshot.json)");
+      } catch {
+        // If opened directly via file:// where fetch('./live-snapshot.json') is restricted, probe live directly
+        await probeLiveFromBrowser();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

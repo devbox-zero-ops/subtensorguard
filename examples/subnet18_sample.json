@@ -1,0 +1,233 @@
+{
+  "netuid": 18,
+  "subnetName": "Subnet 18 (Cortex / Inference)",
+  "blockNumber": 4892140,
+  "capturedAt": "2026-11-28T00:00:00Z",
+  "validators": [
+    {
+      "uid": 0,
+      "hotkey": "5F4tQyWrhfGVcNhoqeiNsR6KjD4wMZ2kfhLj4oHYuyHbZAc3",
+      "name": "OpenTensor-Val-A",
+      "stake": 182400,
+      "emission": 0.168,
+      "lastUpdatedBlock": 4892112,
+      "weights": {
+        "101": 0.24,
+        "102": 0.19,
+        "103": 0.14,
+        "104": 0.12,
+        "105": 0.09,
+        "106": 0.08,
+        "107": 0.06,
+        "108": 0.04,
+        "109": 0.025,
+        "110": 0.015
+      }
+    },
+    {
+      "uid": 1,
+      "hotkey": "5G3qVaXzKMPDm5AJ3dpzbpUC27kpccBvDwzSWXrq8M6qMmbC",
+      "name": "MirrorNode-Copy-1",
+      "stake": 94500,
+      "emission": 0.087,
+      "lastUpdatedBlock": 4892118,
+      "weights": {
+        "101": 0.242,
+        "102": 0.188,
+        "103": 0.141,
+        "104": 0.119,
+        "105": 0.091,
+        "106": 0.079,
+        "107": 0.06,
+        "108": 0.04,
+        "109": 0.025,
+        "110": 0.015
+      }
+    },
+    {
+      "uid": 2,
+      "hotkey": "5Hddm3iBFD2GLT5ik7LZnT3XJUnRnN8PoeCFgGQgawUVKNm8",
+      "name": "MirrorNode-Copy-2",
+      "stake": 78100,
+      "emission": 0.073,
+      "lastUpdatedBlock": 4892121,
+      "weights": {
+        "101": 0.238,
+        "102": 0.191,
+        "103": 0.139,
+        "104": 0.121,
+        "105": 0.089,
+        "106": 0.081,
+        "107": 0.061,
+        "108": 0.04,
+        "109": 0.025,
+        "110": 0.015
+      }
+    },
+    {
+      "uid": 3,
+      "hotkey": "5CsvRJXuR955WojnGMdok1hbhffZyB4N5ocrv82f3p5A2zVp",
+      "name": "Taostats-Validator",
+      "stake": 164200,
+      "emission": 0.152,
+      "lastUpdatedBlock": 4892105,
+      "weights": {
+        "101": 0.11,
+        "102": 0.26,
+        "103": 0.08,
+        "104": 0.19,
+        "105": 0.04,
+        "106": 0.14,
+        "107": 0.09,
+        "108": 0.05,
+        "109": 0.02,
+        "110": 0.02
+      }
+    },
+    {
+      "uid": 4,
+      "hotkey": "5FFApaS75bv5pJHfAp2FVLBj9ZaXuFDjEypsaBNc1wCfe52v",
+      "name": "RoundTable21",
+      "stake": 139800,
+      "emission": 0.129,
+      "lastUpdatedBlock": 4892098,
+      "weights": {
+        "101": 0.08,
+        "102": 0.07,
+        "103": 0.29,
+        "104": 0.14,
+        "105": 0.16,
+        "106": 0.05,
+        "107": 0.11,
+        "108": 0.04,
+        "109": 0.04,
+        "110": 0.02
+      }
+    },
+    {
+      "uid": 5,
+      "hotkey": "5EhvL1FVkQPpMjZX4MAADcW42i3xPSF1KiCpuaxTYVr28sux",
+      "name": "Foundry-Val",
+      "stake": 118500,
+      "emission": 0.112,
+      "lastUpdatedBlock": 4892130,
+      "weights": {
+        "101": 0.05,
+        "102": 0.12,
+        "103": 0.1,
+        "104": 0.28,
+        "105": 0.17,
+        "106": 0.09,
+        "107": 0.04,
+        "108": 0.08,
+        "109": 0.05,
+        "110": 0.02
+      }
+    },
+    {
+      "uid": 6,
+      "hotkey": "5HK5tp6t2S59DywmHRWPBVJeJ86T61KjurYqeooqj8sREpeN",
+      "name": "TensorPlex-Val",
+      "stake": 88400,
+      "emission": 0.084,
+      "lastUpdatedBlock": 4892101,
+      "weights": {
+        "101": 0.09,
+        "102": 0.06,
+        "103": 0.11,
+        "104": 0.08,
+        "105": 0.27,
+        "106": 0.18,
+        "107": 0.07,
+        "108": 0.06,
+        "109": 0.05,
+        "110": 0.03
+      }
+    },
+    {
+      "uid": 7,
+      "hotkey": "5DvTpiniW9s3APmHRYn8FroUWyfnLtrsid5Mtn5EwMXHN2ed",
+      "name": "Datura-Val",
+      "stake": 69300,
+      "emission": 0.066,
+      "lastUpdatedBlock": 4892089,
+      "weights": {
+        "101": 0.04,
+        "102": 0.09,
+        "103": 0.06,
+        "104": 0.07,
+        "105": 0.08,
+        "106": 0.25,
+        "107": 0.19,
+        "108": 0.12,
+        "109": 0.06,
+        "110": 0.04
+      }
+    },
+    {
+      "uid": 8,
+      "hotkey": "5GKH9FPPnWSUoeeTJp19wVtd84XqFW4pyK2ijV2GsFbhTrP1",
+      "name": "Neural-Infra",
+      "stake": 54100,
+      "emission": 0.051,
+      "lastUpdatedBlock": 4892127,
+      "weights": {
+        "101": 0.06,
+        "102": 0.05,
+        "103": 0.09,
+        "104": 0.05,
+        "105": 0.07,
+        "106": 0.08,
+        "107": 0.24,
+        "108": 0.19,
+        "109": 0.11,
+        "110": 0.06
+      }
+    },
+    {
+      "uid": 9,
+      "hotkey": "5C4hrfjw9DjXZTzV3MwzrrAr9P1MJhSrvWGWqi1eSuyUpnhM",
+      "name": "Latent-Research",
+      "stake": 41200,
+      "emission": 0.04,
+      "lastUpdatedBlock": 4892115,
+      "weights": {
+        "101": 0.03,
+        "102": 0.04,
+        "103": 0.05,
+        "104": 0.06,
+        "105": 0.05,
+        "106": 0.07,
+        "107": 0.1,
+        "108": 0.21,
+        "109": 0.24,
+        "110": 0.15
+      }
+    },
+    {
+      "uid": 10,
+      "hotkey": "5E9fVY1jexCNVMjd2rdBsAxeamFGEMfzHcyTn2fHgdHeYc5p",
+      "name": "Legacy-Stale-Val",
+      "stake": 28900,
+      "emission": 0.025,
+      "lastUpdatedBlock": 4891490,
+      "weights": {
+        "101": 0.3,
+        "102": 0.2,
+        "103": 0.15,
+        "104": 0.15,
+        "105": 0.1,
+        "106": 0.1
+      }
+    },
+    {
+      "uid": 11,
+      "hotkey": "5DzsVV2L4M9r4uWoyarzPyhfeCv6DDAEs5rM2bpHjmerPcGa",
+      "name": "Dormant-ZeroWeight-Val",
+      "stake": 21500,
+      "emission": 0.013,
+      "lastUpdatedBlock": 4891200,
+      "weights": {}
+    }
+  ]
+}

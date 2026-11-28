@@ -1,0 +1,48 @@
+{
+  "name": "subtensorguard",
+  "version": "1.0.0",
+  "description": "Real-time Bittensor Subtensor multi-RPC consensus auditor, subnet weight-copying & emission concentration detector, CLI, MCP server, and static dashboard.",
+  "type": "module",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "subtensorguard": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "probe": "tsx src/cli.ts probe",
+    "audit:sample": "tsx src/cli.ts audit-weights examples/subnet18_sample.json",
+    "snapshot": "tsx src/cli.ts snapshot docs/live-snapshot.json",
+    "mcp": "tsx src/mcp.ts"
+  },
+  "keywords": [
+    "bittensor",
+    "subtensor",
+    "substrate",
+    "rpc",
+    "monitoring",
+    "devops",
+    "mcp",
+    "weights",
+    "tao",
+    "finney"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

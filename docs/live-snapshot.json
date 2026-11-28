@@ -1,0 +1,195 @@
+{
+  "generatedAt": "2026-11-28T00:55:33.680Z",
+  "overallStatus": "HEALTHY",
+  "exitCode": 0,
+  "thresholds": {
+    "warnFinalityLag": 6,
+    "criticalFinalityLag": 20,
+    "warnHeadSkew": 3,
+    "criticalHeadSkew": 10,
+    "warnLatencyMs": 3500,
+    "criticalLatencyMs": 8000,
+    "minHealthyPeers": 1
+  },
+  "finneyConsensus": {
+    "network": "finney",
+    "totalEndpoints": 3,
+    "healthyEndpoints": 3,
+    "reachableEndpoints": 3,
+    "maxBestBlock": 9601938,
+    "minBestBlock": 9601938,
+    "headSkew": 0,
+    "maxFinalityLag": 2,
+    "specVersions": [
+      497
+    ],
+    "specVersionDrift": false
+  },
+  "testnetSummary": {
+    "network": "testnet",
+    "totalEndpoints": 1,
+    "healthyEndpoints": 1,
+    "reachableEndpoints": 1,
+    "maxBestBlock": 8540419,
+    "minBestBlock": 8540419,
+    "headSkew": 0,
+    "maxFinalityLag": 2,
+    "specVersions": [
+      497
+    ],
+    "specVersionDrift": false
+  },
+  "clusterFindings": [
+    "All Finney and Testnet RPC endpoints agree on runtime specVersion with healthy finality lag and head alignment."
+  ],
+  "endpoints": [
+    {
+      "probe": {
+        "id": "finney-entrypoint",
+        "label": "Finney Mainnet (Opentensor Entrypoint)",
+        "url": "https://entrypoint-finney.opentensor.ai:443",
+        "network": "finney",
+        "role": "mainnet-entrypoint",
+        "status": "ok",
+        "probedAt": "2026-11-28T00:55:31.952Z",
+        "latencyMs": 1677,
+        "methodLatenciesMs": {
+          "system_chain": 1327,
+          "system_version": 1314,
+          "system_health": 1298,
+          "state_getRuntimeVersion": 1313,
+          "chain_getHeader": 1291,
+          "chain_getFinalizedHead": 1301,
+          "chain_getFinalizedHeader": 344
+        },
+        "chain": "Bittensor",
+        "nodeVersion": "4.0.0-dev-da06f033663",
+        "specName": "node-subtensor",
+        "specVersion": 497,
+        "transactionVersion": 2,
+        "peers": 128,
+        "isSyncing": false,
+        "shouldHavePeers": true,
+        "bestBlock": 9601938,
+        "bestBlockHex": "0x928392",
+        "finalizedHash": "0x6cb6b6d81d08265495125e6fce846f5f416f11f57cadc46afffe901c75ec7c5f",
+        "finalizedBlock": 9601936,
+        "finalityLag": 2,
+        "error": null
+      },
+      "status": "HEALTHY",
+      "findings": []
+    },
+    {
+      "probe": {
+        "id": "finney-archive",
+        "label": "Finney Archive (Opentensor Archive)",
+        "url": "https://archive.chain.opentensor.ai:443",
+        "network": "finney",
+        "role": "mainnet-archive",
+        "status": "ok",
+        "probedAt": "2026-11-28T00:55:31.975Z",
+        "latencyMs": 1692,
+        "methodLatenciesMs": {
+          "system_chain": 1329,
+          "system_version": 1320,
+          "system_health": 1345,
+          "state_getRuntimeVersion": 1320,
+          "chain_getHeader": 1327,
+          "chain_getFinalizedHead": 1323,
+          "chain_getFinalizedHeader": 347
+        },
+        "chain": "Bittensor",
+        "nodeVersion": "4.0.0-dev-72323e13249",
+        "specName": "node-subtensor",
+        "specVersion": 497,
+        "transactionVersion": 2,
+        "peers": 40,
+        "isSyncing": false,
+        "shouldHavePeers": true,
+        "bestBlock": 9601938,
+        "bestBlockHex": "0x928392",
+        "finalizedHash": "0x6cb6b6d81d08265495125e6fce846f5f416f11f57cadc46afffe901c75ec7c5f",
+        "finalizedBlock": 9601936,
+        "finalityLag": 2,
+        "error": null
+      },
+      "status": "HEALTHY",
+      "findings": []
+    },
+    {
+      "probe": {
+        "id": "finney-lite",
+        "label": "Finney Lite (Latent.to)",
+        "url": "https://lite.sub.latent.to:443",
+        "network": "finney",
+        "role": "mainnet-lite",
+        "status": "ok",
+        "probedAt": "2026-11-28T00:55:31.977Z",
+        "latencyMs": 1548,
+        "methodLatenciesMs": {
+          "system_chain": 1186,
+          "system_version": 1234,
+          "system_health": 1181,
+          "state_getRuntimeVersion": 1161,
+          "chain_getHeader": 1207,
+          "chain_getFinalizedHead": 1112,
+          "chain_getFinalizedHeader": 312
+        },
+        "chain": "Bittensor",
+        "nodeVersion": "4.0.0-dev-e18ca67f1a0",
+        "specName": "node-subtensor",
+        "specVersion": 497,
+        "transactionVersion": 2,
+        "peers": 97,
+        "isSyncing": false,
+        "shouldHavePeers": true,
+        "bestBlock": 9601938,
+        "bestBlockHex": "0x928392",
+        "finalizedHash": "0x6cb6b6d81d08265495125e6fce846f5f416f11f57cadc46afffe901c75ec7c5f",
+        "finalizedBlock": 9601936,
+        "finalityLag": 2,
+        "error": null
+      },
+      "status": "HEALTHY",
+      "findings": []
+    },
+    {
+      "probe": {
+        "id": "testnet-finney",
+        "label": "Finney Testnet (Opentensor Test)",
+        "url": "https://test.finney.opentensor.ai:443",
+        "network": "testnet",
+        "role": "testnet-entrypoint",
+        "status": "ok",
+        "probedAt": "2026-11-28T00:55:31.977Z",
+        "latencyMs": 1703,
+        "methodLatenciesMs": {
+          "system_chain": 1327,
+          "system_version": 1339,
+          "system_health": 1339,
+          "state_getRuntimeVersion": 1357,
+          "chain_getHeader": 1347,
+          "chain_getFinalizedHead": 1348,
+          "chain_getFinalizedHeader": 345
+        },
+        "chain": "Bittensor",
+        "nodeVersion": "4.0.0-dev-unknown",
+        "specName": "node-subtensor",
+        "specVersion": 497,
+        "transactionVersion": 2,
+        "peers": 19,
+        "isSyncing": false,
+        "shouldHavePeers": true,
+        "bestBlock": 8540419,
+        "bestBlockHex": "0x825103",
+        "finalizedHash": "0x5e699316da57828ec409fea2e9201145e65e5707f63bb19d1041bdaee2447bec",
+        "finalizedBlock": 8540417,
+        "finalityLag": 2,
+        "error": null
+      },
+      "status": "HEALTHY",
+      "findings": []
+    }
+  ]
+}
